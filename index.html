@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Daily Win Tracker — Log one small win every day and watch your confidence grow. One win a day keeps the doubt away.">
+    <title>Daily Win Tracker — One Win a Day</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Ambient Background Particles -->
+    <canvas id="ambientCanvas"></canvas>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">✦</span>
+                    <h1 class="logo-text">Daily Win</h1>
+                </div>
+                <p class="tagline">One win a day keeps the doubt away</p>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+                    <span class="theme-icon-light">🌙</span>
+                    <span class="theme-icon-dark">☀️</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Streak & Stats Row -->
+            <section class="stats-row" id="statsRow">
+                <div class="stat-card streak-card">
+                    <div class="streak-ring-wrapper">
+                        <svg class="streak-ring" viewBox="0 0 120 120">
+                            <circle class="streak-ring-bg" cx="60" cy="60" r="52" />
+                            <circle class="streak-ring-fill" cx="60" cy="60" r="52" id="streakRingFill" />
+                        </svg>
+                        <div class="streak-number" id="currentStreak">0</div>
+                    </div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWins">0</div>
+                    <div class="stat-label">Total Wins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="bestStreak">0</div>
+                    <div class="stat-label">Best Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="thisWeekWins">0</div>
+                    <div class="stat-label">This Week</div>
+                </div>
+            </section>
+
+            <!-- Win Input Card -->
+            <section class="win-input-section" id="winInputSection">
+                <!-- Already logged state -->
+                <div class="win-logged-card" id="winLoggedCard" style="display: none;">
+                    <div class="logged-check">✓</div>
+                    <h3 class="logged-title">Today's win is in the books!</h3>
+                    <p class="logged-win-text" id="loggedWinText"></p>
+                    <span class="logged-mood" id="loggedMood"></span>
+                    <button class="btn-ghost" id="editWinBtn">Edit today's win</button>
+                </div>
+
+                <!-- Win entry form -->
+                <div class="win-card" id="winCard">
+                    <h2 class="win-card-title">What's your win today?</h2>
+                    <p class="win-card-subtitle" id="winPrompt">Even the smallest step forward counts ✨</p>
+                    <div class="win-input-wrapper">
+                        <textarea 
+                            class="win-input" 
+                            id="winInput" 
+                            placeholder="I finished one chapter of my book..." 
+                            maxlength="280"
+                            rows="3"
+                        ></textarea>
+                        <span class="char-count" id="charCount">0/280</span>
+                    </div>
+
+                    <!-- Mood Selector -->
+                    <div class="mood-selector">
+                        <p class="mood-label">How are you feeling?</p>
+                        <div class="mood-options" id="moodOptions">
+                            <button class="mood-btn" data-mood="amazing" title="Amazing">
+                                <span class="mood-emoji">🔥</span>
+                                <span class="mood-text">Amazing</span>
+                            </button>
+                            <button class="mood-btn" data-mood="good" title="Good">
+                                <span class="mood-emoji">😊</span>
+                                <span class="mood-text">Good</span>
+                            </button>
+                            <button class="mood-btn" data-mood="okay" title="Okay">
+                                <span class="mood-emoji">😌</span>
+                                <span class="mood-text">Okay</span>
+                            </button>
+                            <button class="mood-btn" data-mood="tough" title="Tough day">
+                                <span class="mood-emoji">😔</span>
+                                <span class="mood-text">Tough</span>
+                            </button>
+                            <button class="mood-btn" data-mood="resilient" title="Resilient">
+                                <span class="mood-emoji">💪</span>
+                                <span class="mood-text">Resilient</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" id="logWinBtn" disabled>
+                        <span class="btn-text">Log My Win</span>
+                        <span class="btn-icon-right">→</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Encouraging message toast -->
+            <div class="encouragement-toast" id="encouragementToast">
+                <p class="encouragement-text" id="encouragementText"></p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <nav class="tab-nav" id="tabNav">
+                <button class="tab-btn active" data-tab="heatmap">
+                    <span class="tab-icon">📅</span>
+                    <span>Calendar</span>
+                </button>
+                <button class="tab-btn" data-tab="reflection">
+                    <span class="tab-icon">📝</span>
+                    <span>Reflection</span>
+                </button>
+                <button class="tab-btn" data-tab="history">
+                    <span class="tab-icon">📜</span>
+                    <span>History</span>
+                </button>
+            </nav>
+
+            <!-- Calendar Heatmap -->
+            <section class="panel" id="heatmapPanel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Your Win Map</h2>
+                    <div class="heatmap-nav">
+                        <button class="btn-icon-sm" id="heatmapPrev" aria-label="Previous month">‹</button>
+                        <span class="heatmap-month" id="heatmapMonth"></span>
+                        <button class="btn-icon-sm" id="heatmapNext" aria-label="Next month">›</button>
+                    </div>
+                </div>
+                <div class="heatmap-weekdays">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="heatmap-grid" id="heatmapGrid"></div>
+                <div class="heatmap-legend">
+                    <span class="legend-label">Less</span>
+                    <span class="legend-cell" data-level="0"></span>
+                    <span class="legend-cell" data-level="1"></span>
+                    <span class="legend-cell" data-level="2"></span>
+                    <span class="legend-cell" data-level="3"></span>
+                    <span class="legend-label">More</span>
+                </div>
+            </section>
+
+            <!-- Weekly Reflection -->
+            <section class="panel hidden" id="reflectionPanel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Weekly Reflection</h2>
+                    <div class="week-nav">
+                        <button class="btn-icon-sm" id="reflectionPrev" aria-label="Previous week">‹</button>
+                        <span class="week-range" id="weekRange"></span>
+                        <button class="btn-icon-sm" id="reflectionNext" aria-label="Next week">›</button>
+                    </div>
+                </div>
+                <div class="reflection-content" id="reflectionContent">
+                    <div class="reflection-empty" id="reflectionEmpty">
+                        <div class="empty-icon">🌱</div>
+                        <p>No wins logged this week yet.</p>
+                        <p class="empty-sub">Start by logging your first win above!</p>
+                    </div>
+                    <div class="reflection-filled" id="reflectionFilled" style="display: none;">
+                        <div class="reflection-summary">
+                            <div class="reflection-stat">
+                                <span class="reflection-stat-value" id="weekWinCount">0</span>
+                                <span class="reflection-stat-label">Wins</span>
+                            </div>
+                            <div class="reflection-stat">
+                                <span class="reflection-stat-value" id="weekTopMood">-</span>
+                                <span class="reflection-stat-label">Top Mood</span>
+                            </div>
+                        </div>
+                        <div class="reflection-wins-list" id="reflectionWinsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Panel -->
+            <section class="panel hidden" id="historyPanel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Win History</h2>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty" id="historyEmpty">
+                        <div class="empty-icon">✨</div>
+                        <p>Your wins will appear here.</p>
+                        <p class="empty-sub">Log your first win to get started!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Milestone Modal -->
+        <div class="modal-overlay" id="milestoneModal" style="display: none;">
+            <div class="modal-card milestone-modal">
+                <div class="milestone-icon" id="milestoneIcon">🏆</div>
+                <h2 class="milestone-title" id="milestoneTitle">Milestone Reached!</h2>
+                <p class="milestone-text" id="milestoneText"></p>
+                <button class="btn-primary" id="milestoneClose">Keep Going!</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Made with 💜 for small wins everywhere</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
